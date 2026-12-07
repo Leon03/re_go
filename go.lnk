@@ -1,0 +1,41 @@
+; go.lnk -- OpenWatcom wlink 链接脚本 (Large model, overlays)
+
+NAME GO.EXE
+SYSTEM DOS
+OPTION MAP=GO.MAP
+OPTION ELIMINATE
+OPTION QUIET
+
+; ===== 内存模型 =====
+LARGE
+
+; ===== 段排序 =====
+SEGMENT _TEXT CLASS=CODE PRELOAD
+SEGMENT _DATA CLASS=DATA PRELOAD
+SEGMENT _BSS  CLASS=BSS  PRELOAD
+
+; ===== Overlay 定义 =====
+; 每个 overlay 独立段, 运行时动态加载
+OVERLAY _OVL0  FILES ovl0.obj
+OVERLAY _OVL1  FILES ovl1.obj
+OVERLAY _OVL2  FILES ovl2.obj
+OVERLAY _OVL3  FILES ovl3.obj
+OVERLAY _OVL4  FILES ovl4.obj
+OVERLAY _OVL5  FILES ovl5.obj
+OVERLAY _OVL6  FILES ovl6.obj
+OVERLAY _OVL7  FILES ovl7.obj
+
+; ===== 库文件 =====
+LIBRARY clib.lib math.lib
+
+; ===== 调试信息 =====
+DEBUG ALL
+
+; ===== 堆栈大小 =====
+STACK 8192
+
+; ===== 入口点 =====
+START _cstart_
+
+; ===== 输出格式 =====
+FORMAT DOS EXE
