@@ -1,0 +1,50 @@
+name: Build GO.EXE with OpenWatcom
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download OpenWatcom v2 binary
+        run: |
+          wget -q https://github.com/open-watcom/open-watcom-v2/releases/download/v2.0/ow-snapshot-2024-10-01-linux64.tar.gz
+          tar xzf ow-snapshot-*.tar.gz
+          echo "$PWD/ow/binl64" >> $GITHUB_PATH
+
+      - name: Verify OpenWatcom
+        run: |
+          wcc -v
+          wlink -?
+          wmake -v
+
+      - name: Build GO.EXE
+        run: |
+          wmake -f go.mk
+
+      - name: Verify output
+        run: |
+          ls -la GO.EXE
+          file GO.EXE
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GO.EXE
+          path: GO.EXE
+          retention-days: 30
+
+      - name: Upload map file
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GO.map
+          path: GO.map
+          retention-days: 30
